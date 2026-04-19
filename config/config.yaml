@@ -1,0 +1,32 @@
+# =============================================================================
+# Static configuration — values that rarely change and are not secrets.
+# Loaded by src/core/config.py alongside .env.
+# Source of truth: docs/specs/serving.md §3
+# =============================================================================
+
+prompts:
+  query_analyzer: prompts/query_analyzer.md
+  tag_selector: prompts/tag_selector.md
+  relevance_filter: prompts/relevance_filter.md
+  explainer: prompts/explainer.md
+
+sanitizer:
+  short_description_max_chars: 500
+  about_the_game_max_chars: 4000
+
+input_guardrail:
+  max_query_length: 500
+  blocked_categories:
+    - hate
+    - nsfw_real_people
+    - injection
+
+rank_weights:
+  tag_match: 0.5
+  online_normalized: 0.3
+  reviews: 0.2
+
+dead_game_threshold_by_genre:
+  default: 20
+  multiplayer: 50
+  singleplayer: 5

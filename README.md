@@ -44,10 +44,49 @@ Steam даёт мощный тег-поиск, но пользователи н�
 - **Не отвечает на чат общего назначения про игры** — только подбор под запрос.
 - **Не обучает модели на данных пользователя** — эмбеддинги тегов считаются один раз офлайн.
 
+## Быстрый старт (Phase 0+1)
+
+**Требования**: [Poetry](https://python-poetry.org/), Docker + Docker Compose, Python 3.11.
+На Windows используйте Git Bash или WSL для команд `make`.
+
+```bash
+# 1. Установить зависимости + создать .env
+make setup
+
+# 2. Прописать адрес вашего vLLM в .env
+#    LLM_PRIMARY_URL=http://<your-vllm-host>:8080/v1
+
+# 3. Поднять инфраструктурные сервисы (Qdrant, Redis, Langfuse, Prometheus)
+make docker-up
+
+# 4. Запустить backend с hot-reload
+make run-backend
+# → http://localhost:8000/healthz
+
+# 5. Тесты (без LLM/Qdrant)
+make test
+
+# 6. Линтер + типизация
+make lint
+```
+
+### Текущая фаза реализации
+
+| Фаза | Статус | Содержание |
+|---|---|---|
+| **Phase 0+1** | ✅ **Готово** | Скелет репо, config, state-модели, healthz, docker-compose |
+| Phase 2 | Планирование | Tool Layer: Steam-клиенты, Redis-кеш, circuit breaker, sanitizer |
+| Phase 3 | Планирование | Retriever: Qdrant, bge-small, tag index builder |
+| Phase 4 | Планирование | LLM Client: OpenAI-compatible, mock fallback, semaphore |
+| Phase 5 | Планирование | LangGraph nodes + orchestrator + deadline wrapper |
+| Phase 6 | Планирование | SSE streaming + Streamlit frontend |
+| Phase 7 | Планирование | Langfuse traces + Prometheus metrics |
+| Phase 8–9 | Планирование | Evals harness + CI (GitHub Actions) |
+
 ## Структура документации
 
 - [`docs/product-proposal.md`](docs/product-proposal.md) — обоснование задачи, цели и метрики, архитектурный набросок, data flow.
 - [`docs/governance.md`](docs/governance.md) — риск-реестр, политики логов и PII, защиты от injection.
-- `docs/system-design.md` — детальная архитектура PoC (после согласования proposal).
-- `docs/diagrams/` — C4, workflow и data-flow диаграммы (после system design).
-- `docs/specs/` — технические спецификации модулей (после system design).
+- [`docs/system-design.md`](docs/system-design.md) — детальная архитектура PoC.
+- [`docs/diagrams/`](docs/diagrams/) — C4 Context/Container/Component, workflow, data-flow.
+- [`docs/specs/`](docs/specs/) — технические спецификации модулей (retriever, tools, memory, orchestrator, serving, observability).

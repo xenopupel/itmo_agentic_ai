@@ -1,0 +1,43 @@
+# =============================================================================
+# Multi-stage build: deps layer (cached) + source layer
+# =============================================================================
+
+# Stage 1: install Python dependencies via poetry
+FROM python:3.11-slim-bookworm AS deps
+
+WORKDIR /app
+
+RUN pip install --no-cache-dir poetry==1.8.3
+
+# Copy only manifests first — Docker layer cache survives source changes
+COPY pyproject.toml poetry.lock ./
+
+# Install runtime deps into project venv, skip dev group
+RUN poetry config virtualenvs.in-project true \
+ && poetry install --no-root --without dev --no-interaction
+
+# Stage 2: runtime image
+FROM python:3.11-slim-bookworm AS runtime
+
+WORKDIR /app
+
+# Copy pre-built venv from deps stage
+COPY --from=deps /app/.venv ./.venv
+
+# Copy application source
+COPY src/ ./src/
+COPY config/ ./config/
+COPY prompts/ ./prompts/
+COPY data/ ./data/
+
+ENV PATH="/app/.venv/bin:$PATH"
+ENV PYTHONPATH="/app"
+ENV PYTHONDONTWRITEBYTECODE=1
+ENV PYTHONUNBUFFERED=1
+
+EXPOSE 8000
+
+HEALTHCHECK --interval=30s --timeout=5s --retries=3 \
+    CMD python -c "import urllib.request; urllib.request.urlopen('http://localhost:8000/healthz')"
+
+CMD ["uvicorn", "src.api.app:create_app", "--factory", "--host", "0.0.0.0", "--port", "8000"]

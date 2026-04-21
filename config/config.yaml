@@ -1,32 +1,14 @@
-# =============================================================================
-# Static configuration — values that rarely change and are not secrets.
-# Loaded by src/core/config.py alongside .env.
-# Source of truth: docs/specs/serving.md §3
-# =============================================================================
+llm:
+  primary_url: "http://192.168.1.100:8080/v1"
+  model: "Qwen/Qwen3-4B-Instruct"
+  timeout: 30
 
-prompts:
-  query_analyzer: prompts/query_analyzer.md
-  tag_selector: prompts/tag_selector.md
-  relevance_filter: prompts/relevance_filter.md
-  explainer: prompts/explainer.md
+qdrant:
+  url: "local"  # "local" = файловое хранилище без Docker/сервера
+  collection: "steam_tags"
 
-sanitizer:
-  short_description_max_chars: 500
-  about_the_game_max_chars: 4000
-
-input_guardrail:
-  max_query_length: 500
-  blocked_categories:
-    - hate
-    - nsfw_real_people
-    - injection
-
-rank_weights:
-  tag_match: 0.5
-  online_normalized: 0.3
-  reviews: 0.2
-
-dead_game_threshold_by_genre:
-  default: 20
-  multiplayer: 50
-  singleplayer: 5
+search:
+  dead_game_threshold: 50    # min online players
+  min_results: 5             # min results per ladder step to stop
+  top_k_tags: 8              # top-K tags per phrase from Qdrant
+  max_games: 10

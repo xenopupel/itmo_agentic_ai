@@ -1,8 +1,9 @@
 import json
+import os
 import requests
 import streamlit as st
 
-BACKEND = "http://localhost:8000"
+BACKEND = os.environ.get("BACKEND", "http://localhost:8000")
 
 st.set_page_config(page_title="Steam Game Finder", layout="wide")
 st.title("Steam Game Finder")

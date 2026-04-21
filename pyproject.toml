@@ -21,6 +21,8 @@ streamlit = "^1.41"
 python-dotenv = "^1.0"
 langsmith = "^0.2"
 loguru = "^0.7"
+redis = {extras = ["asyncio"], version = "^5.0"}
+prometheus-client = "^0.20"
 
 [tool.poetry.group.dev.dependencies]
 pytest = "^8.0"

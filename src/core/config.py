@@ -18,6 +18,9 @@ class Settings(BaseSettings):
     max_games: int = 10
     request_deadline: int = 35
     phoenix_endpoint: str = "http://localhost:6006"
+    redis_url: str = "redis://localhost:6379/0"
+    prometheus_enabled: bool = True
+    log_level: str = "INFO"
 
     class Config:
         env_file = ".env"

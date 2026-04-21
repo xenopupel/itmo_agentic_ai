@@ -1,0 +1,262 @@
+{
+  "title": "Steam Game Finder",
+  "uid": "steam-game-finder",
+  "schemaVersion": 38,
+  "version": 1,
+  "refresh": "15s",
+  "panels": [
+    {
+      "id": 1,
+      "title": "Non-empty Rate (target ≥ 95%)",
+      "type": "stat",
+      "gridPos": {"x": 0, "y": 0, "w": 6, "h": 5},
+      "targets": [
+        {
+          "expr": "non_empty_rate * 100",
+          "legendFormat": "non-empty %",
+          "datasource": {"type": "prometheus", "uid": "${datasource}"}
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {"color": "red", "value": null},
+              {"color": "yellow", "value": 85},
+              {"color": "green", "value": 95}
+            ]
+          }
+        }
+      },
+      "options": {"reduceOptions": {"calcs": ["lastNotNull"]}, "colorMode": "background"}
+    },
+    {
+      "id": 2,
+      "title": "Completion Rate (target ≥ 85%)",
+      "type": "stat",
+      "gridPos": {"x": 6, "y": 0, "w": 6, "h": 5},
+      "targets": [
+        {
+          "expr": "rate(sse_events_emitted_total{event=\"done\"}[5m]) / rate(sse_connection_total[5m]) * 100",
+          "legendFormat": "completion %",
+          "datasource": {"type": "prometheus", "uid": "${datasource}"}
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {"color": "red", "value": null},
+              {"color": "yellow", "value": 75},
+              {"color": "green", "value": 85}
+            ]
+          }
+        }
+      },
+      "options": {"reduceOptions": {"calcs": ["lastNotNull"]}, "colorMode": "background"}
+    },
+    {
+      "id": 3,
+      "title": "p50 Latency end-to-end (target ≤ 20s)",
+      "type": "stat",
+      "gridPos": {"x": 12, "y": 0, "w": 6, "h": 5},
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.50, rate(request_latency_seconds_bucket{stage=\"end_to_end\"}[5m]))",
+          "legendFormat": "p50",
+          "datasource": {"type": "prometheus", "uid": "${datasource}"}
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {"color": "green", "value": null},
+              {"color": "yellow", "value": 20},
+              {"color": "red", "value": 30}
+            ]
+          }
+        }
+      },
+      "options": {"reduceOptions": {"calcs": ["lastNotNull"]}, "colorMode": "background"}
+    },
+    {
+      "id": 4,
+      "title": "p95 Latency end-to-end (target ≤ 30s)",
+      "type": "stat",
+      "gridPos": {"x": 18, "y": 0, "w": 6, "h": 5},
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.95, rate(request_latency_seconds_bucket{stage=\"end_to_end\"}[5m]))",
+          "legendFormat": "p95",
+          "datasource": {"type": "prometheus", "uid": "${datasource}"}
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {"color": "green", "value": null},
+              {"color": "yellow", "value": 25},
+              {"color": "red", "value": 30}
+            ]
+          }
+        }
+      },
+      "options": {"reduceOptions": {"calcs": ["lastNotNull"]}, "colorMode": "background"}
+    },
+    {
+      "id": 5,
+      "title": "p95 Perceived Latency / first content (target ≤ 15s)",
+      "type": "stat",
+      "gridPos": {"x": 0, "y": 5, "w": 6, "h": 5},
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.95, rate(request_latency_seconds_bucket{stage=\"first_content\"}[5m]))",
+          "legendFormat": "p95 first content",
+          "datasource": {"type": "prometheus", "uid": "${datasource}"}
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {"color": "green", "value": null},
+              {"color": "yellow", "value": 10},
+              {"color": "red", "value": 15}
+            ]
+          }
+        }
+      },
+      "options": {"reduceOptions": {"calcs": ["lastNotNull"]}, "colorMode": "background"}
+    },
+    {
+      "id": 6,
+      "title": "Circuit Breaker State",
+      "type": "stat",
+      "gridPos": {"x": 6, "y": 5, "w": 6, "h": 5},
+      "targets": [
+        {
+          "expr": "steam_circuit_breaker_state",
+          "legendFormat": "{{host}}",
+          "datasource": {"type": "prometheus", "uid": "${datasource}"}
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [
+            {"type": "value", "options": {"0": {"text": "CLOSED", "color": "green"}}},
+            {"type": "value", "options": {"1": {"text": "OPEN", "color": "red"}}},
+            {"type": "value", "options": {"2": {"text": "HALF_OPEN", "color": "yellow"}}}
+          ]
+        }
+      },
+      "options": {"reduceOptions": {"calcs": ["lastNotNull"]}, "colorMode": "background"}
+    },
+    {
+      "id": 7,
+      "title": "Cache Hit Rate by Endpoint",
+      "type": "timeseries",
+      "gridPos": {"x": 12, "y": 5, "w": 12, "h": 8},
+      "targets": [
+        {
+          "expr": "cache_hit_rate * 100",
+          "legendFormat": "{{endpoint}}",
+          "datasource": {"type": "prometheus", "uid": "${datasource}"}
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {"unit": "percent", "min": 0, "max": 100}
+      }
+    },
+    {
+      "id": 8,
+      "title": "Latency Distribution (end-to-end)",
+      "type": "timeseries",
+      "gridPos": {"x": 0, "y": 10, "w": 12, "h": 8},
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.50, rate(request_latency_seconds_bucket{stage=\"end_to_end\"}[5m]))",
+          "legendFormat": "p50",
+          "datasource": {"type": "prometheus", "uid": "${datasource}"}
+        },
+        {
+          "expr": "histogram_quantile(0.95, rate(request_latency_seconds_bucket{stage=\"end_to_end\"}[5m]))",
+          "legendFormat": "p95",
+          "datasource": {"type": "prometheus", "uid": "${datasource}"}
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {"unit": "s"}
+      }
+    },
+    {
+      "id": 9,
+      "title": "Steam API Call Rate",
+      "type": "timeseries",
+      "gridPos": {"x": 12, "y": 13, "w": 12, "h": 8},
+      "targets": [
+        {
+          "expr": "rate(steam_call_total[1m])",
+          "legendFormat": "{{endpoint}} {{status_code}}",
+          "datasource": {"type": "prometheus", "uid": "${datasource}"}
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {"unit": "reqps"}
+      }
+    },
+    {
+      "id": 10,
+      "title": "LLM Call Rate",
+      "type": "timeseries",
+      "gridPos": {"x": 0, "y": 18, "w": 12, "h": 8},
+      "targets": [
+        {
+          "expr": "rate(llm_call_total[1m])",
+          "legendFormat": "{{model}} {{status}}",
+          "datasource": {"type": "prometheus", "uid": "${datasource}"}
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {"unit": "reqps"}
+      }
+    },
+    {
+      "id": 11,
+      "title": "SSE Connections Total",
+      "type": "stat",
+      "gridPos": {"x": 12, "y": 18, "w": 6, "h": 5},
+      "targets": [
+        {
+          "expr": "sse_connection_total",
+          "legendFormat": "total",
+          "datasource": {"type": "prometheus", "uid": "${datasource}"}
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {"unit": "short"}
+      },
+      "options": {"reduceOptions": {"calcs": ["lastNotNull"]}}
+    }
+  ],
+  "templating": {
+    "list": [
+      {
+        "name": "datasource",
+        "type": "datasource",
+        "query": "prometheus"
+      }
+    ]
+  }
+}

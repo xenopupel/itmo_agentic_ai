@@ -1,13 +1,76 @@
-version: "3.9"
-
-# Запускает только инфраструктуру. Backend и frontend — через make run-*.
-services:
-  qdrant:
-    image: qdrant/qdrant:v1.13.2
-    ports:
-      - "6333:6333"
-    volumes:
-      - qdrant_data:/qdrant/storage
+networks:
+  itmo_a2a:
 
 volumes:
-  qdrant_data:
+  redis_data:
+  prometheus_data:
+  grafana_data:
+
+services:
+  redis:
+    image: redis:7-alpine
+    networks: [itmo_a2a]
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    command: redis-server --appendonly yes
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    networks: [itmo_a2a]
+    ports:
+      - "8000:8000"
+    env_file: .env
+    environment:
+      QDRANT_URL: local
+      REDIS_URL: redis://redis:6379/0
+      PROMETHEUS_ENABLED: "1"
+    volumes:
+      - /Users/ivan/.cache/huggingface:/root/.cache/huggingface:ro
+      - ./data/qdrant:/app/data/qdrant
+    depends_on:
+      redis:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile.frontend
+    networks: [itmo_a2a]
+    ports:
+      - "8501:8501"
+    environment:
+      BACKEND: http://backend:8000
+    depends_on:
+      - backend
+
+  prometheus:
+    image: prom/prometheus:v2.51.0
+    networks: [itmo_a2a]
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./config/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus_data:/prometheus
+
+  grafana:
+    image: grafana/grafana:10.4.2
+    networks: [itmo_a2a]
+    ports:
+      - "3001:3000"
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./config/grafana/provisioning:/etc/grafana/provisioning:ro
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: admin
+      GF_USERS_ALLOW_SIGN_UP: "false"
+    depends_on:
+      - prometheus

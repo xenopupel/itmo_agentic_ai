@@ -249,34 +249,12 @@ pytest tests/evals -m evals
 (Какие метрики должны вернуться в норму и на какое время)
 ```
 
-## 8. Feedback loop
-
-Отдельная таблица в Postgres / файл JSONL (PoC):
-
-```json
-{
-  "feedback_id": "...",
-  "request_id": "...",
-  "session_id": "...",       // anonymous UUID
-  "rating_1_5": 4,
-  "thumbs": null,
-  "miss_flag": false,
-  "comment_redacted": "...",
-  "created_at": "2026-04-19T10:00:00Z"
-}
-```
-
-Связка `feedback_id ↔ request_id` позволяет найти исходный trace и приписать `evaluation_score` span'ам. Используется для:
-- ручного review низкорейтинговых запросов;
-- подбора кейсов для расширения evals-датасетов (§6.1).
-
 ## 9. Evaluation cadence
 
 | Trigger | Что делаем |
 |---|---|
 | Каждый PR | `unit` + `integration` (без evals) — быстро, ~2 мин |
 | Merge в `main` | Полный `evals`, генерация HTML-отчёта в артефакт CI |
-| Раз в неделю | Manual review низкорейтинговых запросов, добавление в evals-датасеты |
 | Раз в месяц | `scripts/refresh_steam_fixtures.py`, пересмотр порогов |
 
 ## 10. Тесты

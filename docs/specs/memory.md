@@ -117,7 +117,6 @@ class DegradedFlag(BaseModel):
 ### 2.4. Что НЕ хранится в session
 
 - История запросов.
-- Feedback (он уходит в отдельную `feedback`-таблицу, **не** привязан к session как к «профилю»).
 - Preferences.
 - Эмбеддинги / персонализация.
 
@@ -163,8 +162,7 @@ LLM-клиент считает `tokens_in + max_tokens`. Если превыш�
 
 PII-redactor применяется **перед** любой записью в:
 - логи (loguru);
-- Langfuse-трейс (атрибут `user_query_redacted`);
-- `feedback`-таблицу.
+- трейсы (атрибут `user_query_redacted`).
 
 Маски: email, телефон (E.164 и локальные), имя (если совпало с common names — осторожно, FP высоки), номера карт (Luhn-check).
 

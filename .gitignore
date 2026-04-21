@@ -6,3 +6,4 @@ dist/
 *.egg-info/
 data/steam_tags.json
 .DS_Store
+data/

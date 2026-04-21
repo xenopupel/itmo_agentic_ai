@@ -27,7 +27,7 @@
 
 | Модуль | Тип | Технология | Side effects | Ключевая ответственность |
 |---|---|---|---|---|
-| Frontend | UI | Streamlit | — | Текстовый ввод, карточки игр, кнопки фидбека. |
+| Frontend | UI | Streamlit | — | Текстовый ввод, карточки игр. |
 | API Gateway | HTTP | FastAPI | — | Вход в оркестратор, session id, auth-free, rate-limit по IP. |
 | Orchestrator | Control | LangGraph | read/write state | Состояние запроса, условные переходы, degraded-режимы. |
 | Query Analyzer | LLM-agent | Qwen3-4B (→ gpt-4o-mini fallback) | — | `query → {phrases[], filters, sort}`. |

@@ -44,44 +44,34 @@ Steam даёт мощный тег-поиск, но пользователи н�
 - **Не отвечает на чат общего назначения про игры** — только подбор под запрос.
 - **Не обучает модели на данных пользователя** — эмбеддинги тегов считаются один раз офлайн.
 
-## Быстрый старт (Phase 0+1)
+## Быстрый старт
 
-**Требования**: [Poetry](https://python-poetry.org/), Docker + Docker Compose, Python 3.11.
-На Windows используйте Git Bash или WSL для команд `make`.
+**Требования**: Docker + Docker Compose, работающий vLLM-сервер (OpenAI-compatible).
 
 ```bash
-# 1. Установить зависимости + создать .env
-make setup
+# 1. Создать .env из примера и прописать адрес vLLM
+cp .env.example .env
+# Отредактировать .env: LLM_PRIMARY_URL=http://<your-vllm-host>:8080/v1
 
-# 2. Прописать адрес вашего vLLM в .env
-#    LLM_PRIMARY_URL=http://<your-vllm-host>:8080/v1
+# 2. Собрать и запустить весь стек
+docker compose up --build
 
-# 3. Поднять инфраструктурные сервисы (Qdrant, Redis, Langfuse, Prometheus)
-make docker-up
-
-# 4. Запустить backend с hot-reload
-make run-backend
-# → http://localhost:8000/healthz
-
-# 5. Тесты (без LLM/Qdrant)
-make test
-
-# 6. Линтер + типизация
-make lint
+# Сервисы:
+# → Frontend:    http://localhost:8501
+# → Backend API: http://localhost:8000
+# → Prometheus:  http://localhost:9090
+# → Grafana:     http://localhost:3001  (admin / admin)
 ```
 
-### Текущая фаза реализации
+### Что поднимается
 
-| Фаза | Статус | Содержание |
+| Сервис | Порт | Описание |
 |---|---|---|
-| **Phase 0+1** | ✅ **Готово** | Скелет репо, config, state-модели, healthz, docker-compose |
-| Phase 2 | Планирование | Tool Layer: Steam-клиенты, Redis-кеш, circuit breaker, sanitizer |
-| Phase 3 | Планирование | Retriever: Qdrant, bge-small, tag index builder |
-| Phase 4 | Планирование | LLM Client: OpenAI-compatible, mock fallback, semaphore |
-| Phase 5 | Планирование | LangGraph nodes + orchestrator + deadline wrapper |
-| Phase 6 | Планирование | SSE streaming + Streamlit frontend |
-| Phase 7 | Планирование | Langfuse traces + Prometheus metrics |
-| Phase 8–9 | Планирование | Evals harness + CI (GitHub Actions) |
+| backend | 8000 | FastAPI + LangGraph пайплайн |
+| frontend | 8501 | Streamlit UI |
+| redis | 6379 | Кеш Steam API |
+| prometheus | 9090 | Сбор метрик |
+| grafana | 3001 | Дашборд метрик |
 
 ## Структура документации
 
